@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Barbosa Prime — Catálogo Virtual</title>
-    <meta name="description" content="Barbosa Prime: curadoria em perfumes importados originais." />
+    <meta name="description" content="Barbosa Prime: curadoria em produtos importados originais." />
 
     <!-- Tipografia: Montserrat + Cinzel (fallback para GC EPICPRO) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -81,7 +81,7 @@
         body {
             min-height: 100vh;
             overflow-x: hidden;
-            padding-bottom: calc(84px + var(--safe-bottom));
+            padding-bottom: 0;
         }
 
         a {
@@ -197,6 +197,9 @@
 
         /* Busca expansível */
         .search-bar {
+            position: sticky;
+            top: var(--header-h);
+            z-index: 55;
             overflow: hidden;
             max-height: 0;
             opacity: 0;
@@ -476,7 +479,7 @@
         .site-footer {
             border-top: 1px solid rgba(245, 245, 245, 0.08);
             background: #111111;
-            padding: 2.5rem 1.25rem 5.5rem;
+            padding: 2.5rem 1.25rem calc(5.5rem + var(--safe-bottom));
             margin-top: 2rem;
         }
 
@@ -682,6 +685,14 @@
             padding: 4px 10px;
             font-size: 0.66rem;
             pointer-events: none;
+        }
+
+        .detail-media:has(.img-fallback) {
+            cursor: default;
+        }
+
+        .detail-media:has(.img-fallback) .zoom-hint {
+            display: none;
         }
 
         .detail-brand {
@@ -990,6 +1001,7 @@
 
             .filters-meta {
                 gap: 16px;
+                flex-shrink: 0;
             }
 
             .detail-sheet {
@@ -1044,10 +1056,6 @@
         }
 
         @media (min-width: 1024px) {
-            body {
-                padding-bottom: 0;
-            }
-
             .floating-bag {
                 display: none !important;
             }
@@ -1100,7 +1108,7 @@
     <!-- BUSCA EXPANSÍVEL -->
     <div class="search-bar" id="searchBar">
         <div class="container search-bar-inner">
-            <input type="search" id="searchInput" class="search-input" placeholder="Buscar perfume ou marca..."
+            <input type="search" id="searchInput" class="search-input" placeholder="Buscar produto ou marca..."
                 autocomplete="off" />
             <button type="button" class="search-close" id="closeSearchBtn">Cancelar</button>
         </div>
@@ -1112,7 +1120,7 @@
         <section class="hero">
             <div class="container">
                 <p class="hero-kicker">Curadoria Exclusiva</p>
-                <h1 class="hero-title">Perfumes importados 100% originais</h1>
+                <h1 class="hero-title">Produtos importados 100% originais</h1>
             </div>
         </section>
 
@@ -1132,7 +1140,7 @@
         </div>
 
         <!-- GRADE DE PRODUTOS -->
-        <section class="catalog" aria-label="Catálogo de perfumes">
+        <section class="catalog" aria-label="Catálogo de produtos">
             <div class="container">
                 <div class="grid" id="productsGrid"></div>
             </div>
@@ -1145,7 +1153,7 @@
             <div class="footer-brand">
                 <img src="assets/img/1. LOGO PRINCIPAL (PNG SEM FUNDO).png" alt="Barbosa Prime"
                     class="footer-logo-img" />
-                <p class="footer-tagline">Perfumes importados 100% originais.</p>
+                <p class="footer-tagline">Produtos importados 100% originais.</p>
             </div>
 
             <div class="footer-links">
@@ -1293,7 +1301,7 @@
                 name: 'Vulcan Feu',
                 brand: 'French Avenue',
                 category: 'Unissex',
-                price: 350.00,
+                price: 400.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.52.57.jpeg',
                 description: 'Fragrância importada original French Avenue. Produto novo e lacrado.'
@@ -1366,11 +1374,33 @@
                 price: 300.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.52.37.jpeg',
-                description: 'Versão Sugar da linha Sabah Al Ward por Al Wataniah. Novo e lacrado.'
+                description: 'Perfume árabe original Al Wataniah. Produto novo e lacrado.'
             }
+            /* Modelo para adicionar itens de Tecnologia:
+            ,{
+                id: 9,
+                name: 'Nome do produto',
+                brand: 'Marca',
+                category: 'Tecnologia',
+                price: 0.00,
+                volume: '', // Opcional (ex.: '128GB', 'Bluetooth 5.3')
+                image: 'assets/img/nome-do-arquivo.jpeg',
+                description: 'Produto original, novo e lacrado.'
+            }
+            */
         ];
 
-        const CATEGORIES = ['Todos', 'Masculinos', 'Femininos', 'Unissex'];
+        const CATEGORIES = ['Todos', 'Masculinos', 'Femininos', 'Unissex', 'Tecnologia'];
+
+        function loadBag() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('bp_bag') || '[]');
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(i => i && typeof i.id === 'number' && Number.isInteger(i.qty) && i.qty > 0);
+            } catch {
+                return [];
+            }
+        }
 
         const state = {
             category: 'Todos',
@@ -1379,25 +1409,45 @@
             delivery: 'Entrega',
             payment: 'Pix',
             activeProduct: null,
-            bag: JSON.parse(localStorage.getItem('bp_bag') || '[]')
+            bag: loadBag()
         };
 
         const fmtBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const calcPix = (v) => v * (1 - STORE_CONFIG.pixDiscount);
 
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[ch]);
+        }
+
         function saveBag() {
-            localStorage.setItem('bp_bag', JSON.stringify(state.bag));
+            try {
+                localStorage.setItem('bp_bag', JSON.stringify(state.bag));
+            } catch {
+                // Ignora indisponibilidade de armazenamento (ex.: aba privada restrita)
+            }
             updateBag();
         }
 
-        function imgFallback(el, name, filePath) {
+        function imgFallback(el) {
             el.onerror = null;
+            const detailMedia = el.closest('#detailMedia');
+            if (detailMedia) {
+                detailMedia.style.cursor = 'default';
+                const hint = detailMedia.querySelector('.zoom-hint');
+                if (hint) hint.remove();
+            }
             const box = document.createElement('div');
             box.className = 'img-fallback';
             const title = document.createElement('strong');
-            title.textContent = name;
+            title.textContent = el.dataset.name || el.alt || 'Produto';
             const path = document.createElement('span');
-            path.textContent = filePath;
+            path.textContent = el.getAttribute('src') || '';
             box.append(title, path);
             el.replaceWith(box);
         }
@@ -1439,18 +1489,21 @@
             document.getElementById('productCount').textContent = `${items.length} ${items.length === 1 ? 'produto' : 'produtos'}`;
 
             if (!items.length) {
-                grid.innerHTML = '<div class="empty">Nenhum produto encontrado.</div>';
+                const msg = !state.search.trim() && state.category === 'Tecnologia'
+                    ? 'Em breve, novidades em tecnologia por aqui.'
+                    : 'Nenhum produto encontrado.';
+                grid.innerHTML = `<div class="empty">${msg}</div>`;
                 return;
             }
 
             grid.innerHTML = items.map(p => `
         <article class="card" data-id="${p.id}">
           <div class="card-media">
-            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="imgFallback(this, '${p.name}', '${p.image}')" />
-            <button type="button" class="quick-add-btn" data-quick-add="${p.id}" aria-label="Adicionar ${p.name} à sacola">+</button>
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" data-name="${escapeHtml(p.name)}" loading="lazy" onerror="imgFallback(this)" />
+            <button type="button" class="quick-add-btn" data-quick-add="${p.id}" aria-label="Adicionar ${escapeHtml(p.name)} à sacola">+</button>
           </div>
-          <p class="card-brand">${p.brand}</p>
-          <h3 class="card-name">${p.name}</h3>
+          <p class="card-brand">${escapeHtml(p.brand)}</p>
+          <h3 class="card-name">${escapeHtml(p.name)}</h3>
           <p class="card-price tabular">${fmtBRL(p.price)}</p>
         </article>
       `).join('');
@@ -1474,8 +1527,9 @@
             state.activeProduct = p;
 
             const media = document.getElementById('detailMedia');
+            media.style.cursor = '';
             media.innerHTML = `
-        <img src="${p.image}" alt="${p.name}" onerror="imgFallback(this, '${p.name}', '${p.image}')" />
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" data-name="${escapeHtml(p.name)}" onerror="imgFallback(this)" />
         <span class="zoom-hint">Toque para ampliar</span>
       `;
             media.onclick = () => {
@@ -1491,7 +1545,7 @@
             document.getElementById('detailName').textContent = p.name;
             document.getElementById('detailPrice').textContent = fmtBRL(p.price);
             document.getElementById('detailPix').innerHTML = `ou <strong>${fmtBRL(calcPix(p.price))}</strong> no Pix (5% off)`;
-            document.getElementById('detailMeta').textContent = `${p.category} • ${p.volume}`;
+            document.getElementById('detailMeta').textContent = [p.category, p.volume].filter(Boolean).join(' • ');
             document.getElementById('detailDesc').textContent = p.description;
 
             document.getElementById('backdrop').classList.add('open');
@@ -1546,12 +1600,12 @@
             list.innerHTML = enriched.map(item => `
         <div class="bag-item">
           <div class="bag-thumb">
-            <img src="${item.image}" alt="${item.name}" onerror="imgFallback(this, '${item.name}', '${item.image}')" />
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" data-name="${escapeHtml(item.name)}" onerror="imgFallback(this)" />
           </div>
           <div>
             <div class="bag-item-top">
-              <p class="bag-item-title">${item.name}</p>
-              <button type="button" class="remove-btn" data-remove="${item.id}" aria-label="Remover ${item.name}">
+              <p class="bag-item-title">${escapeHtml(item.name)}</p>
+              <button type="button" class="remove-btn" data-remove="${item.id}" aria-label="Remover ${escapeHtml(item.name)}">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="3 6 5 6 21 6"></polyline>
                   <path d="M19 6l-1 14H6L5 6"></path>
@@ -1620,6 +1674,8 @@
                 })
                 .filter(Boolean);
 
+            if (!enriched.length) return;
+
             const total = enriched.reduce((s, i) => s + i.price * i.qty, 0);
             const finalTotal = state.payment === 'Pix' ? calcPix(total) : total;
             const name = document.getElementById('customerName').value.trim();
@@ -1636,7 +1692,7 @@
                 `Pagamento: ${state.payment}${state.payment === 'Pix' ? ' (5% off)' : ''}`,
                 note ? `Observação: ${note}` : null,
                 `*Total: ${fmtBRL(finalTotal)}*`
-            ].filter(Boolean);
+            ].filter(line => line !== null);
 
             window.open(`https://wa.me/${STORE_CONFIG.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
         }
