@@ -148,10 +148,15 @@
             height: 44px;
         }
 
-        .brand-logo-svg {
-            height: 36px;
+        .brand-logo-img {
+            height: 30px;
             width: auto;
-            max-width: 230px;
+            max-width: 210px;
+            object-fit: contain;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: #F5F5F5;
+            /* Remova esta linha se usar a versão branca da logo */
         }
 
         .icon-btn {
@@ -485,12 +490,16 @@
             gap: 1.25rem;
         }
 
-        .footer-logo {
-            font-family: var(--font-display);
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.22em;
-            color: var(--gold);
+        .footer-logo-img {
+            height: 36px;
+            width: auto;
+            max-width: 240px;
+            object-fit: contain;
+            margin: 0 auto 0.25rem;
+            padding: 6px 14px;
+            border-radius: 10px;
+            background: #F5F5F5;
+            /* Remova esta linha se usar a versão branca da logo */
         }
 
         .footer-tagline {
@@ -1073,25 +1082,8 @@
             </button>
 
             <a href="#topo" class="brand-link" aria-label="Barbosa Prime — Importados Originais">
-                <svg class="brand-logo-svg" viewBox="0 0 340 68" fill="none" xmlns="http://www.w3.org/2000/svg"
-                    role="img" aria-label="Barbosa Prime">
-                    <g transform="translate(6,3)">
-                        <polygon points="28,0 32,5 28,10 24,5" fill="#D09C10" />
-                        <path d="M18 8 L28 17 L38 8" stroke="#D09C10" stroke-width="2.2" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                        <line x1="16" y1="20" x2="16" y2="54" stroke="#D09C10" stroke-width="3" />
-                        <path d="M16 20 H27 C36 20 36 35 26 35 H16" stroke="#D09C10" stroke-width="2.6" fill="none" />
-                        <path d="M16 35 H29 C39 35 39 54 28 54 H16" stroke="#D09C10" stroke-width="2.6" fill="none" />
-                        <line x1="27" y1="23" x2="27" y2="60" stroke="#D09C10" stroke-width="2.8" />
-                        <path d="M27 23 H37 C48 23 48 42 37 42 H27" stroke="#D09C10" stroke-width="2.4" fill="none" />
-                    </g>
-                    <text x="68" y="38" fill="#D09C10" font-family="'GC EPICPRO', 'Cinzel', Georgia, serif"
-                        font-size="24" font-weight="600" letter-spacing="2">BARBOSA</text>
-                    <text x="220" y="38" fill="#D09C10" font-family="'Montserrat', sans-serif" font-size="20"
-                        font-weight="400" letter-spacing="3.5">PRIME</text>
-                    <text x="196" y="54" text-anchor="middle" fill="#D09C10" font-family="'Montserrat', sans-serif"
-                        font-size="8" font-weight="500" letter-spacing="3">IMPORTADOS ORIGINAIS</text>
-                </svg>
+                <img src="assets/img/1. LOGO PRINCIPAL (PNG SEM FUNDO).png" alt="Barbosa Prime"
+                    class="brand-logo-img" />
             </a>
 
             <button type="button" class="icon-btn" id="openBagBtn" aria-label="Abrir sacola">
@@ -1151,7 +1143,8 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <span class="footer-logo">BARBOSA PRIME</span>
+                <img src="assets/img/1. LOGO PRINCIPAL (PNG SEM FUNDO).png" alt="Barbosa Prime"
+                    class="footer-logo-img" />
                 <p class="footer-tagline">Perfumes importados 100% originais.</p>
             </div>
 
@@ -1300,7 +1293,7 @@
                 name: 'Vulcan Feu',
                 brand: 'French Avenue',
                 category: 'Unissex',
-                price: 389.90,
+                price: 350.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.52.57.jpeg',
                 description: 'Fragrância importada original French Avenue. Produto novo e lacrado.'
@@ -1310,7 +1303,7 @@
                 name: 'Atheeri',
                 brand: 'Lattafa',
                 category: 'Femininos',
-                price: 289.90,
+                price: 450.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.53.09.jpeg',
                 description: 'Perfume árabe original Lattafa. Produto novo e lacrado.'
@@ -1320,7 +1313,7 @@
                 name: 'Fakhar',
                 brand: 'Lattafa',
                 category: 'Masculinos',
-                price: 249.90,
+                price: 250.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.51.07.jpeg',
                 description: 'Perfume árabe original Lattafa em embalagem ornamental. Novo e lacrado.'
@@ -1330,7 +1323,7 @@
                 name: 'Asad Bourbon',
                 brand: 'Lattafa',
                 category: 'Masculinos',
-                price: 299.90,
+                price: 350.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.51.22.jpeg',
                 description: 'Perfume árabe original Lattafa. Fragrância marcante, nova e lacrada.'
@@ -1340,7 +1333,7 @@
                 name: 'The Secret',
                 brand: 'Antonio Banderas',
                 category: 'Masculinos',
-                price: 199.90,
+                price: 280.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.51.32.jpeg',
                 description: 'Clássico importado Antonio Banderas. Produto novo e lacrado.'
@@ -1350,7 +1343,7 @@
                 name: 'Sabah Al Ward',
                 brand: 'Al Wataniah',
                 category: 'Femininos',
-                price: 239.90,
+                price: 200.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.51.48.jpeg',
                 description: 'Perfume árabe original Al Wataniah. Produto novo e lacrado.'
@@ -1360,20 +1353,20 @@
                 name: 'Sabah Al Ward Sugar',
                 brand: 'Al Wataniah',
                 category: 'Femininos',
-                price: 259.90,
+                price: 200.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.51.57.jpeg',
-                description: 'Versão Sugar da linha Sabah Al Ward por Al Wataniah. Novo e lacrado.'
+                description: 'Perfume árabe original Al Wataniah. Produto novo e lacrado.'
             },
             {
                 id: 8,
-                name: 'Shagaf al Ward',
+                name: 'Shagaf Al Ward',
                 brand: 'Al Wataniah',
                 category: 'Femininos',
-                price: 269.90,
+                price: 300.00,
                 volume: '100ml',
                 image: 'assets/img/WhatsApp Image 2026-12-23 at 16.52.37.jpeg',
-                description: 'Perfume árabe original Al Wataniah. Produto novo e lacrado.'
+                description: 'Versão Sugar da linha Sabah Al Ward por Al Wataniah. Novo e lacrado.'
             }
         ];
 
